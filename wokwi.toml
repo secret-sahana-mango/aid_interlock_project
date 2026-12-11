@@ -1,0 +1,7 @@
+[wokwi]
+version = 1
+firmware = 'build/arduino.hex' 
+elf = 'build/sketch.elf'
+
+[[serial]]
+port = "COM20"
