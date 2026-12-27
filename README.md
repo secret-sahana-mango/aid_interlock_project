@@ -1,6 +1,6 @@
 # A Hardware-Enforced Safety Interlock for Automated Insulin Pumps
 
-_Recognized with Commended Distinction (Top 10% Nationally) in the 2025–2026 MIT THINK Scholars Program._
+_Recognized with Commended Distinction (Top 10% Nationally) in the 2025-2026 MIT THINK Scholars Program._
 
 ## Background & motivation
 
