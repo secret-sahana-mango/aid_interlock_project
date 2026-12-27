@@ -26,17 +26,18 @@ The sandbox splits the pump into two separate components which interface through
       * (3) **run_low_and_slow():** stealth attacks whose commands are specifically sent to bypass cumulative insulin limits.
     * Updates terminal with test status:
       
-      <img width="522" height="160" alt="image" src="https://github.com/user-attachments/assets/cfbe0779-46e1-49b2-9e77-e9a601badd19" />
+      <img width="500" alt="image" src="https://github.com/user-attachments/assets/cfbe0779-46e1-49b2-9e77-e9a601badd19" />
 
     * Logs decision accuracy & response latency across trials:
 
-      <img width="502" height="131" alt="image" src="https://github.com/user-attachments/assets/38805cbf-5923-4e8e-8a46-f451946da07c" />
+      <img width="500" alt="image" src="https://github.com/user-attachments/assets/38805cbf-5923-4e8e-8a46-f451946da07c" />
 
 2. **main.cpp** on Wokwi Arduino Uno:
     * Compiled AVR C++ firmware running on an emulated ATmega328P microcontroller (as configured & seen in diagram.json, wokwi.toml).
-    * Can be represented by the following graphic:
-   
-      <img width="655" height="231" alt="image" src="https://github.com/user-attachments/assets/900f6e19-e3b5-491d-ba11-6279f6e72c70" />
+    * The following images show (a) what the Wokwi simulator looks like, and (b) graphical logic representation:
+
+      <img width="500" alt="image" src="https://github.com/user-attachments/assets/595519dd-c6e4-4ff6-af14-81dfe624e587" />
+      <img width="500" alt="image" src="https://github.com/user-attachments/assets/900f6e19-e3b5-491d-ba11-6279f6e72c70" />
 
     * Before turning on the actuator relay (simulated by built-in LED Pin 13), the Arduino's firmware checks every incoming command against three pre-evaluated, hardwired safety limits:
       * (1) _Max Single Bolus_ (U_MAX, currently set to 5.0 U): this variable limits large/unsafe single-command spikes caused by data manipulation.
