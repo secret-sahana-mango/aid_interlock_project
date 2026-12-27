@@ -71,11 +71,11 @@ python patient_simulator.py
 
 To make my project more relevant and reduce some of its current limitations, I have been working on three distinct modifications to it: 
 
-### Physiological Closed-Loop Integration
+### control loop -> actual physiological parameters & simulations
 I've been working on connecting the Wokwi serial loop to simglucose (which represents an FDA-approved UVA/Padova Type 1 Diabetes simulator) in order to measure actual blood glucose outcomes (Time in Range, severe hypoglycemia < 54 mg/dL) across pediatric, adolescent, and adult virtual cohorts.
 
-### Patient-Adaptive & Stateful Rules
+### interlock's variables -> adaptive to the patient
 Based on more recent (2026) literature, hardware solutions implementing static thresholds may not be useful to those of different ages with different body-weight-scaled limits; therefore, I am working on tailoring main.cpp's boundaries to reflect these proportions as well as test an exponential Insulin-on-Board (IOB) ring buffer, comparing this with a rigid state machine.
 
-### Physical Hardware Benchmarking
+### testing setup -> physical circuit
 Acknowledging limitations posed by simulating hardware as opposed to physically building it and recording latency, I want to move from Wokwi simulations onto a physical Arduino Uno + relay circuit to measure pure on-chip micros() evaluation latency.
