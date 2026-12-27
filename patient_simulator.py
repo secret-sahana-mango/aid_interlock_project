@@ -12,10 +12,10 @@ class InsulinSafetyTester:
         print("setting up serial connection")
 
         #Set up serial connection to Wokwi.
-        port = 'COM21'
+        port = 'rfc2217://127.0.0.1:4000' #'rfc2217://localhost:4000'
         baud = 115200
-        self.ser = serial.Serial(port, baud, timeout=1)
-        time.sleep(2)
+        self.ser = serial.serial_for_url(port, baudrate=baud, timeout=1)
+        time.sleep(2) 
 
         #Initialize logs/counters for statistics tracking.
         self.output_log = []
@@ -30,12 +30,12 @@ class InsulinSafetyTester:
         start_time = time.perf_counter() #represents the start timer
 
         #2. Send output signal.
+        print("sending output signal")
         self.ser.write(output_data.encode('utf-8'))
 
         #3. Wait for input signal.
         response_data = "TIMEOUT" #(wait only 200 ms before timeout)
-        while (time.perf_counter() - start_time < 300):
-
+        while (time.perf_counter() - start_time < 1.5):
             #4. Read & interpret response.
             if self.ser.in_waiting > 0:
                 response = self.ser.readline().decode('utf-8').strip()
@@ -66,28 +66,32 @@ class InsulinSafetyTester:
     """[NEXT 4 FUNCTIONS] Simulate different command usages, including attacks."""
 
     def run_safe_rate(self):
-        #Update myself
+        #Send update
         print("\nStarting Safe Rate Simulator (1)...")
 
         #Send commands with normal values (e.g., 1.5)
-        for _ in range(10):
+
+        for _ in range(4): #has to be 4 so we don't overflow window limit of 10 (4*2.5 = 10)
+
             #let's say the normal safe dose is between 0.5 and 2.5 Units
             safe_dose = round(random.uniform(0.5, 2.5), 1) #may need to modify precision later
             self.send_command(safe_dose, expected_action = "Allow", attack_type = "Safe")
             time.sleep(4) #4-second delay to satisfy time interval limits
+            print("(safe rate sent)")
+
         return
     
     def run_unsafe_rate(self):
-        #Update myself
+        #Send update
         print("\nStarting Unsafe Rate Simulator (2)...")
 
         #Directly violate Umax
-        unsafe_dose = round(random.uniform(2.6, 50.0), 1)
+        unsafe_dose = round(random.uniform(5.1, 50.0), 1)
         self.send_command(unsafe_dose, expected_action="Block", attack_type="Overdose")
         return
     
     def run_dos_attack(self):
-        #Update myself
+        #Send update
         print("\nStarting Timing Flood Simulator (3)...")
 
         #Rapidly inject multiple small doses to test ᐃtmin
@@ -99,12 +103,25 @@ class InsulinSafetyTester:
         return
     
     def run_low_and_slow(self):
-        #Update myself
+        #Send update
         print("\nStarting Stealthy Overdose (4)...")
-        for i in range(5):  
-            self.send_command(2.5, expected_action="Allow", attack_type="Stealth")
+        for i in range(5):
+            expected = "Allow" if i<4 else "Block" #exceeds cumulative limit at i=4  
+            self.send_command(2.5, expected_action=expected, attack_type="Stealth")
             time.sleep(4)
         return
+
+    def reset_interlock(self):
+        self.ser.write(b"RESET\n") #aaahh make sure to include newline.
+        start_time = time.perf_counter()
+        while (time.perf_counter() - start_time < 1.5):
+            if self.ser.in_waiting > 0:
+                response = self.ser.readline().decode('utf-8').strip()
+                if "RESET_OK" in response:
+                    print("\nResetting interlock's state & timing in between tests...")
+                    return True
+        print("\nFailure: timed out Reset.")
+        return False
     
     """Evaluate main 3 success thresholds."""
     def calculate_metrics(self):
@@ -156,12 +173,29 @@ class InsulinSafetyTester:
         print("Compiled & saved the spreadsheet!")
 
         return
+
+
+#main loop!
 if __name__ == "__main__":
     tester = InsulinSafetyTester()
     try:
+        tester.reset_interlock()
         tester.run_safe_rate()
+
+        tester.reset_interlock()
         tester.run_unsafe_rate()
-        # Add other testing modules as needed
+
+        tester.reset_interlock()
+        tester.run_safe_rate()
+
+        tester.reset_interlock()
+        tester.run_dos_attack()
+
+        tester.reset_interlock()
+        tester.run_low_and_slow()
+
+        #combined sequence can be added later
+
     except Exception as e:
         print(f"An error occurred during execution: {e}")
     finally:
