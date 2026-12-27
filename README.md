@@ -46,7 +46,7 @@ The sandbox splits the pump into two separate components which interface through
     * The main controller logic is intentionally simple & deterministic: _If a command passes all three checks, the Arduino turns Pin 13 HIGH (representing actuation of the commanded insulin dose) and replies ALLOW. If it fails any check, it cuts Pin 13 LOW and replies BLOCK. (representing a pause in actuation & signalling to a healthcare provider)_
 
 Other files contained in this repository include:
-Wokwi virtual hardware layout and firmware configuration v 
+Wokwi virtual hardware layout and firmware configuration
    
 ## Initial results
 I tested the interlock across 20 isolated trials covering normal baseline dosing, acute overdoses (5.1 U – 50.0 U), rapid DoS floods (0.1 s intervals), and cumulative stealth creep (2.5 U repeated doses):
