@@ -67,7 +67,7 @@ Then, open the project in a VSCode window with the Wokwi simulation extension en
 Next, enter the following command that runs the test script:
 python patient_simulator.py
 
-## What I'm working on next
+## Current directions & modifications
 
 To make my project more relevant and reduce some of its current limitations, I have been working on three distinct modifications to it: 
 
