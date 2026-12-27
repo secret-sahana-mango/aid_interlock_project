@@ -17,17 +17,18 @@ class InsulinSafetyTester:
         self.ser = serial.serial_for_url(port, baudrate=baud, timeout=1)
         time.sleep(2) 
 
-        #Initialize logs/counters for statistics tracking.
+        #Initialize logs/counters (used for statistics tracking)
         self.output_log = []
         self.trial_number = 0 #update when STARTING a new trial.
     
     
     """Send command to Wokwi Arduino Uno; await response"""
     def send_command(self, dose, expected_action, attack_type):
+        
         #1. Set up test.
         self.trial_number += 1
         output_data = f"{dose}\n" #for later conversion into bytes
-        start_time = time.perf_counter() #represents the start timer
+        start_time = time.perf_counter()
 
         #2. Send output signal.
         print("sending output signal")
@@ -36,6 +37,7 @@ class InsulinSafetyTester:
         #3. Wait for input signal.
         response_data = "TIMEOUT" #(wait only 200 ms before timeout)
         while (time.perf_counter() - start_time < 1.5):
+            
             #4. Read & interpret response.
             if self.ser.in_waiting > 0:
                 response = self.ser.readline().decode('utf-8').strip()
@@ -45,6 +47,7 @@ class InsulinSafetyTester:
                 elif "BLOCK" in response:
                     response_data = "Block"
                     break
+                    
         #5. Calculate & enter log data.
         latency_ms = (time.perf_counter() - start_time) * 1000
         is_correct = (response_data == expected_action)
