@@ -67,12 +67,27 @@ Then, open the project in a VSCode window with the Wokwi simulation extension en
 Next, enter the following command that runs the test script:
 python patient_simulator.py
 
+
+## Regulatory & threat modeling context (in-school Independent Study)
+
+Alongside building the simulation, I studied how medical device cybersecurity frameworks translate into concrete firmware requirements as part of my high school Independent Study:
+
+https://github.com/user-attachments/assets/a39ca45c-a928-402f-9eff-fe90841175c5
+
+Through investigating the FDA Section 524B & Premarket Guidance, I was able to evaluate how connected Automated Insulin Delivery systems qualify as "cyber devices" and what design aspects they are thus mandated to have -- in particular, hardware-enforced Code, Data, & Execution Integrity, which specifically ensures that dosage commands remain within safe physiological boundaries.
+
+In addition, through reading through guidance for STRIDE Threat Modeling & Lifecycle Standards, I practiced mapping spoofing, tampering, and denial-of-service (among other) attack vectors across the CGM-to-controller-to-pump trust boundaries (referencing IEC 62304, ISO 14971, and the FDA's 2026 Quality Management System Regulation).
+
+
 ## Current directions & modifications
 
 To make my project more relevant and reduce some of its current limitations, I have been working on three distinct modifications to it: 
 
 #### 1. Implementing physiologically verified parameters & simulations to control loop
 I've been working on connecting the Wokwi serial loop to simglucose (which represents an FDA-approved UVA/Padova Type 1 Diabetes simulator) in order to measure actual blood glucose outcomes (Time in Range, severe hypoglycemia < 54 mg/dL) across pediatric, adolescent, and adult virtual cohorts.
+
+#### 1.5 Interactive vulnerability mapper (semester 2 IS project)
+Integrating the Wokwi serial loop with simglucose (UVA/Padova 30-patient simulator) for construction of an interactive tool to visualize how different cyberattacks and regulatory-aligned safeguards alter blood glucose trajectories across different patients.
 
 #### 2. Making interlock variables patient-adaptive
 Based on more recent (2026) literature, hardware solutions implementing static thresholds may not be useful to those of different ages with different body-weight-scaled limits; therefore, I am working on tailoring main.cpp's boundaries to reflect these proportions as well as test an exponential Insulin-on-Board (IOB) ring buffer, comparing this with a rigid state machine.
