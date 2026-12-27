@@ -1,1 +1,81 @@
-# Automated-Insulin-Delivery-Interlock
+# A Hardware-Enforced Safety Interlock for Automated Insulin Pumps
+
+_Recognized with Commended Distinction (Top 10% Nationally) in the 2025–2026 MIT THINK Scholars Program._
+
+## Background & motivation
+
+Automated Insulin Delivery (AID) systems continuously calculate and deliver insulin doses based on glucose sensor readings. Such systems enhance patient convenience, reduce clinical workload, and improve health outcomes, particularly for chronically ill patients who benefit from real-time, personalized care. Despite these advantages, closed-loop medical devices also introduce significant cybersecurity and safety vulnerabilities: malfunctioning algorithms, software errors, or deliberate cyberattacks could lead to unsafe therapy commands, compromising patient safety. Current devices rely heavily on software-based safeguards, which can fail or be circumvented.
+
+Defense-in-depth strategies suggest that multiple layers of protection, including hardware enforcement, are essential to ensure robust safety in medical devices. The following graphic reflects the operation layer of such a solution for an AID system:
+
+<img width="470" height="228" alt="image" src="https://github.com/user-attachments/assets/25def9bd-342e-416b-b16e-1cb61494db70" />
+
+Crucially, (as recently illustrated by the 2026 Tandem Mobi insulin pumps' recall), security measures must contain measures to fail safely rather than completely shutting down upon error detection.
+
+Intrigued by this issue but lacking home access to physical medical pumps or a wet lab, I built a virtual Hardware-in-the-Loop testing setup on my laptop to evaluate whether a standalone microcontroller placed between an AID's control program and actuator can enforce physiologically safe limits in real time, even when the control program is manipulated or compromised.
+
+## Interlock architecture: how the simulation works
+
+The sandbox splits the pump into two separate components which interface through a virtual serial cable (RFC 2217 on port 4000, via pyserial):
+
+1. **patient_simulator.py**
+    * Represents the (potentially compromised / "untrustworthy") control code.
+    * Sends regular commands along with three distinct cyberattack styles:
+      * (1) **run_unsafe_rate():** blatantly unsafe rates bypassing the max insulin command amount,
+      * (2) **run_dos_attack():** DoS-type attacks where too many commands are sent within a specific time interval, and
+      * (3) **run_low_and_slow():** stealth attacks whose commands are specifically sent to bypass cumulative insulin limits.
+    * Updates terminal with test status:
+      
+      <img width="522" height="160" alt="image" src="https://github.com/user-attachments/assets/cfbe0779-46e1-49b2-9e77-e9a601badd19" />
+
+    * Logs decision accuracy & response latency across trials:
+
+      <img width="502" height="131" alt="image" src="https://github.com/user-attachments/assets/38805cbf-5923-4e8e-8a46-f451946da07c" />
+
+2. **main.cpp** on Wokwi Arduino Uno:
+    * Compiled AVR C++ firmware running on an emulated ATmega328P microcontroller (as configured & seen in diagram.json, wokwi.toml).
+    * Can be represented by the following graphic:
+   
+      <img width="655" height="231" alt="image" src="https://github.com/user-attachments/assets/900f6e19-e3b5-491d-ba11-6279f6e72c70" />
+
+    * Before turning on the actuator relay (simulated by built-in LED Pin 13), the Arduino's firmware checks every incoming command against three pre-evaluated, hardwired safety limits:
+      * (1) _Max Single Bolus_ (U_MAX, currently set to 5.0 U): this variable limits large/unsafe single-command spikes caused by data manipulation.
+      * (2) _Rolling Hourly Volume_ (R_MAX_HOURLY, currently set to 10.0 U): this variable sets a boundary for safe cumulative insulin within a (scaled) 60-second window to prevent stealth attacks tailored to the system (as explained in run_low_and_slow()).
+      * (3) _Minimum Cooldown Time_ (T_MIN = 3000 ms): this variable enables detection of back-to-back command floods sent faster than the safe interval.
+    * The main controller logic is intentionally simple & deterministic: _If a command passes all three checks, the Arduino turns Pin 13 HIGH (representing actuation of the commanded insulin dose) and replies ALLOW. If it fails any check, it cuts Pin 13 LOW and replies BLOCK. (representing a pause in actuation & signalling to a healthcare provider)_
+
+Other files contained in this repository include:
+Wokwi virtual hardware layout and firmware configuration v 
+   
+## Initial results
+I tested the interlock across 20 isolated trials covering normal baseline dosing, acute overdoses (5.1 U – 50.0 U), rapid DoS floods (0.1 s intervals), and cumulative stealth creep (2.5 U repeated doses):
+- 100.0% classification accuracy (20/20 safe commands passed and unsafe commands blocked)
+- 44.0 ms mean end-to-end serial latency (Median: 48.2 ms, Range: 29.6 ms-65.7 ms)
+- 75.0% sub-50-ms latency compliance (15/20 trials finished under 50 ms, with minor tail jitter coming from the local TCP/RFC 2217 virtual serial bridge rather than the microcontroller itself)
+
+View the full results in [interlock-experiment-results.csv](interlock-experiment-results.csv)!
+
+## How to reproduce it locally
+
+Enter the following commands in a VSCode terminal:
+git clone https://github.com/secret-sahana-mango/aid_interlock_project.git
+cd aid_interlock_project
+pip install pyserial
+
+Then, open the project in a VSCode window with the Wokwi simulation extension enabled. Press **Play** to start the Arduino Uno and open port 4000.
+
+Next, enter the following command that runs the test script:
+python patient_simulator.py
+
+## What I'm working on next
+
+To make my project more relevant and reduce some of its current limitations, I have been working on three distinct modifications to it: 
+
+### Physiological Closed-Loop Integration
+I've been working on connecting the Wokwi serial loop to simglucose (which represents an FDA-approved UVA/Padova Type 1 Diabetes simulator) in order to measure actual blood glucose outcomes (Time in Range, severe hypoglycemia < 54 mg/dL) across pediatric, adolescent, and adult virtual cohorts.
+
+### Patient-Adaptive & Stateful Rules
+Based on more recent (2026) literature, hardware solutions implementing static thresholds may not be useful to those of different ages with different body-weight-scaled limits; therefore, I am working on tailoring main.cpp's boundaries to reflect these proportions as well as test an exponential Insulin-on-Board (IOB) ring buffer, comparing this with a rigid state machine.
+
+### Physical Hardware Benchmarking
+Acknowledging limitations posed by simulating hardware as opposed to physically building it and recording latency, I want to move from Wokwi simulations onto a physical Arduino Uno + relay circuit to measure pure on-chip micros() evaluation latency.
