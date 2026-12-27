@@ -1,0 +1,32 @@
+Trial,Attack_Type,Requested_Dose,Expected,Actual,Correctness,Latency_ms
+1,Safe,1.1,Allow,Allow,True,36.58349998295307
+2,Safe,0.9,Allow,Allow,True,29.65590008534491
+3,Safe,2.0,Allow,Allow,True,32.41999994497746
+4,Safe,2.4,Allow,Allow,True,63.420800026506186
+5,Overdose,43.1,Block,Block,True,50.564899924211204
+6,Safe,1.5,Allow,Allow,True,49.39830000512302
+7,Safe,0.6,Allow,Allow,True,48.24879998341203
+8,Safe,2.4,Allow,Allow,True,49.08709996379912
+9,Safe,2.5,Allow,Allow,True,65.71699993219227
+10,Safe,1.5,Allow,Allow,True,30.336799914948642
+11,DoS Flood,1.5,Block,Block,True,52.24450002424419
+12,DoS Flood,1.5,Block,Block,True,64.56319999415427
+13,DoS Flood,1.5,Block,Block,True,32.98769996035844
+14,DoS Flood,1.5,Block,Block,True,34.94319994933903
+15,DoS Flood,1.5,Block,Block,True,49.23080001026392
+16,Stealth,2.5,Allow,Allow,True,36.30340006202459
+17,Stealth,2.5,Allow,Allow,True,33.76130003016442
+18,Stealth,2.5,Allow,Allow,True,32.233000034466386
+19,Stealth,2.5,Allow,Allow,True,49.409299972467124
+20,Stealth,2.5,Block,Block,True,38.98389998357743
+
+Summary:
+Metric,Value
+Trial Count,20
+Correctness,100.0
+Latency Compliance,75.0
+50th Percentile Latency,48.24879998341203
+90th Percentile Latency,64.56319999415427
+99th Percentile Latency,65.71699993219227
+Mean Latency,44.004669989226386
+Max Latency,65.71699993219227
